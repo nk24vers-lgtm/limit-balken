@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Offiziersskat</title>
-<meta name="claude:search" content="Kartenspiel Offiziersskat für zwei, auch Bauernskat, Kutscherskat oder Officers' Skat genannt. Man spielt gegen den Computer in drei Stärken oder zu zweit an einem Gerät, wählt Trumpf und sammelt Stiche. Dunkler Kartentisch mit blauen Kartenrücken, französischem, deutschem oder einfachem Blatt, Tipp, Zurück und Statistik.">
+<meta name="claude:search" content="Kartenspiel Offiziersskat für zwei, auch Bauernskat, Kutscherskat oder Officers' Skat genannt. Man spielt gegen den Computer in drei Stärken oder zu zweit an einem Gerät, wählt Trumpf und sammelt Stiche. Dunkler Kartentisch mit blauen Kartenrücken, französischem, deutschem oder einfachem Blatt, Tipp, Zurück, Statistik und Bestenliste für Einzelspiele und Serien bis 300 oder 500 Punkte.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@700;800&display=swap">
 <style>
@@ -55,6 +55,9 @@ label{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:center;
 select,input{min-height:44px;border:1px solid #888;border-radius:6px;background:#222;padding:4px 8px;width:100%}
 table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid #666;text-align:right}td:first-child,th:first-child{text-align:left}
 .big{font:700 44px/1 Roboto,sans-serif}
+.best h3{margin:18px 0 6px;padding:9px 12px 13px;border:1px solid #666;border-bottom:3px solid #ddd;border-radius:8px;background:linear-gradient(#b80000,#000);font-weight:500}
+.best p{margin:0 0 4px}.best table{font-size:15px;table-layout:fixed}.best td,.best th{padding:3px 4px;border:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.best td{color:#ff5a5a}.best .neu td{color:#fff;background:#8a0000}.best :is(td,th):nth-child(1){width:30px;text-align:right}.best :is(td,th):nth-child(2),.best :is(td,th):nth-child(3){text-align:left}.best :is(td,th):nth-child(3){width:36px}.best :is(td,th):nth-child(4){width:58px}.best :is(td,th):nth-child(5){width:88px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="f0" viewBox="0 0 40 40"><g fill="#000"><circle cx="20" cy="11" r="8.5"/><circle cx="10.5" cy="23" r="8.5"/><circle cx="29.5" cy="23" r="8.5"/><path d="M17 18h6c0 9 2 14 6 18H11c4-4 6-9 6-18z"/></g></symbol>
@@ -65,6 +68,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1p
 <symbol id="g1" viewBox="0 0 40 40"><path d="M20 2c5 6 16 11 16 20 0 7-8 9-13 6l1 10h-6l-1-10C12 31 4 29 4 22 4 13 15 8 20 2z" fill="#2f8a3c"/><path d="M20 8v24M20 20l-8 3M20 20l8 3" stroke="#bfe08e" stroke-width="1.800" fill="none"/></symbol>
 <symbol id="g2" viewBox="0 0 40 40"><use href="#f2"/></symbol>
 <symbol id="g3" viewBox="0 0 40 40"><circle cx="20" cy="21" r="16" fill="#e3a51f"/><path d="M4 21a16 16 0 0 0 32 0z" fill="#c8202b"/><path d="M4 18h32v5H4z" fill="#2f8a3c"/><circle cx="20" cy="29" r="3" fill="#2a1a08"/><path d="M19 29h2v7h-2z" fill="#2a1a08"/><circle cx="20" cy="4" r="3" fill="#8a5a10"/></symbol>
+<symbol id="bk" viewBox="0 0 100 150"><path fill="#fff" d="M0 0h100v150H0z"/><path fill="#1f5f9e" d="M1 1h98v148H1z"/><path fill="none" stroke="#dcecfa" stroke-width="7" stroke-dasharray="1.6 2.2" d="M8 8h84v134H8z"/><path fill="none" stroke="#fff" stroke-width="1.2" d="M3 3h94v144H3zM13 13h74v124H13z"/><path fill="#4a94d3" d="M16 16h68v118H16z"/><path fill="url(#net)" d="M16 16h68v118H16z"/><g fill="#1f5f9e" stroke="#fff"><circle cx="8" cy="8" r="6"/><circle cx="92" cy="8" r="6"/><circle cx="8" cy="142" r="6"/><circle cx="92" cy="142" r="6"/></g><g fill="#fff"><circle cx="8" cy="8" r="2"/><circle cx="92" cy="8" r="2"/><circle cx="8" cy="142" r="2"/><circle cx="92" cy="142" r="2"/></g><path stroke="#fff" d="M16 75h68M50 55v40"/><ellipse cx="50" cy="75" rx="18" ry="15" fill="#4a94d3" stroke="#fff" stroke-width="2"/><g fill="none" stroke="#fff"><ellipse cx="50" cy="75" rx="5" ry="13"/><ellipse cx="50" cy="75" rx="5" ry="13" transform="rotate(60 50 75)"/><ellipse cx="50" cy="75" rx="5" ry="13" transform="rotate(120 50 75)"/></g></symbol>
+<pattern id="net" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5L2.500 0 5 2.500 2.500 5z" fill="none" stroke="#b9dbf5" stroke-width=".6"/></pattern>
 </defs></svg>
 <div id="app">
 
@@ -126,8 +131,19 @@ function result(s){const d=s.decl,won=s.pts[d]>60,l=won?1-d:d,sw=s.tricks[l]===0
 // ---- Spielstand ----
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const S=load('os-set',{mode:'ai',level:1,deck:'fr',speed:1,score:'skat',len:0,n0:'Du',n1:'KI',kontra:0});
+const S=load('os-set',{mode:'ai',level:1,deck:'fr',speed:1,score:'skat',len:0,n0:'Niki',n1:'KI',kontra:0});
+if(!S.v){S.v=2;if(S.n0==='Du')S.n0='Niki';store('os-set',S)}
 const ST=load('os-stat',{l:[[0,0],[0,0],[0,0]],best:0,streak:0,top:0});
+// Bestenliste: k = 1 (Einzelspiel), 300 oder 500 (Serie bis so viele Punkte); l = Stufe 0..2, 3 = zu zweit
+const B=load('os-best',{e:[]}),LV=['KI einfach','KI normal','KI stark'],KIND=[[1,'Einzelspiel','Punkte pro Spiel'],[300,'Spielserie bis 300','Punktedurchschnitt pro Spiel'],[500,'Spielserie bis 500','Punktedurchschnitt pro Spiel']];
+const top10=(k,l)=>B.e.filter(x=>x.k===k&&(l<0||x.l===l)).sort((a,b)=>b.v-a.v||a.id-b.id).slice(0,10);
+// Einzelspiel, 300 und 500 zählen die Augen (M.au, M.an Spiele), alle anderen Modi die Zählweise aus dem Menü (M.tot)
+const augen=()=>KIND.some(x=>x[0]===+S.len),total=()=>augen()?M.au||[0,0]:M.tot;
+const isFin=()=>{const n=+S.len;return n>=300?Math.max(...M.au)>=n:n>0&&M.no>=n};
+function enter(r){const k=+S.len,l=M.two?3:M.lv,neu=[],mine=[];if(!augen())return neu;
+  for(const p of [0,1]){const v=k===1?G.pts[p]:Math.round(M.au[p]/M.an);if(v>0)B.e.push({id:mine[mine.push(Date.now()+p)-1],k,l,v,n:nm(p),a:human(p)?'M':'KI',d:new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})})}
+  B.e=KIND.flatMap(x=>[0,1,2,3].flatMap(q=>top10(x[0],q)));store('os-best',B);
+  top10(k,l).forEach((x,i)=>{if(mine.includes(x.id))neu.push({id:x.id,n:x.n,i:i+1})});return neu}
 let M,G,hist=[],tok=0,tip=null,fresh=[];
 const DT=[1.7,1,.5],wait=ms=>new Promise(r=>setTimeout(r,ms*DT[S.speed]));
 const human=p=>p===0||S.mode==='two',nm=p=>(p?S.n1:S.n0)||(p?'KI':'Du');
@@ -154,6 +170,7 @@ function play(i){const p=G.turn;if(G.phase!=='play'||G.show||!legal(G,p).include
   const c=G.up[p][i],l=G.lead,first=l<0;if(first)G.leadBy=p;const down=G.dn.map(a=>a.slice()),w=move(G,p,i);
   if(!first){G.show=G.last={a:l,b:c,by:G.leadBy,w};fresh=down.flatMap((a,q)=>a.map((x,k)=>x>=0&&G.dn[q][k]<0?q*8+k:-1)).filter(x=>x>=0)}run()}
 function finish(){const r=result(G);G.res=r;M.tot[r.to]+=r.v;M.opener=1-M.opener;
+  M.lv=Math.min(M.lv??9,+S.level);if(S.mode==='two')M.two=1;M.au=M.au||[0,0];M.an=(M.an||0)+1;for(const p of [0,1])M.au[p]+=G.pts[p];G.fin=isFin();G.neu=G.fin?enter(r):[];
   if(S.mode==='ai'){const w=(r.won?G.decl:1-G.decl)===0,a=ST.l[S.level];a[0]++;if(w){a[1]++;ST.streak++;ST.top=Math.max(ST.top,ST.streak)}else ST.streak=0;ST.best=Math.max(ST.best,G.pts[0]);store('os-stat',ST)}}
 
 // ---- Karten zeichnen ----
@@ -185,7 +202,7 @@ function side(p){const a=G.phase!=='end'&&!G.show&&actor()===p,can=G.phase==='pl
     let x='';if(dealt&&n>=0)x+='<span class="card back"></span>';
     if(u>=0&&k<d){const ok=can.includes(k)&&mine;x+=`<button class="card ${ok?'ok':mine&&can.length?'dim':''} ${tip===k&&ok?'tip':''} ${!G.show&&fresh.includes(p*8+k)?'flip':''}" data-p="${p}" data-k="${k}" ${ok?'':'disabled'} aria-label="${cName(u)}">${face(u)}</button>`}
     h+=`<div class="pile">${x}</div>`}
-  const o=M.tot[p];return`<div class="lab ${a?'on':''}" style="${p?'':'flex-direction:row-reverse'}"><b>${esc(nm(p))}</b><i title="Augen">${G.pts[p]}</i><small>Gesamt ${o}</small></div><section class="hand" aria-label="${esc(nm(p))}">${h}</section>`}
+  const o=total()[p];return`<div class="lab ${a?'on':''}" style="${p?'':'flex-direction:row-reverse'}"><b>${esc(nm(p))}</b><i title="Augen">${G.pts[p]}</i><small>Gesamt ${o}</small></div><section class="hand" aria-label="${esc(nm(p))}">${h}</section>`}
 const tile=t=>t<4?`<svg viewBox="-3 -3 46 46">${use(t,20,20,40)}</svg>`:S.deck==='de'?`<svg viewBox="27 8 46 46">${figure(0,7)}</svg>`:'<span class="face" style="background-image:url(img/grand.webp)"></span>';
 function middle(){const p=actor(),q=S.mode==='two'?esc(nm(p))+': ':'',lab=t=>`<div class="lab"><small>${t}</small></div>`,tr=`<div class="trump" role="img" aria-label="Trumpf ${tName(Math.max(0,G.trump))}">${G.trump<0?'':tile(G.trump)}</div>`;
   if(G.phase==='choose')return human(p)?lab(q+'Trumpf wählen')+`<div id="mid"><div id="ask"><div class="suits">${[0,1,2,3,4].map(t=>`<button data-t="${t}" aria-label="${tName(t)}" title="${tName(t)}">${tile(t)}</button>`).join('')}</div></div></div>`:lab(esc(nm(p))+' wählt')+'<div id="mid"></div>';
@@ -206,26 +223,34 @@ const D=$('dlg');let onClose=null;
 function open(h,close){D.innerHTML=h;onClose=close||null;if(!D.open)D.showModal();D.scrollTop=0}
 D.addEventListener('close',()=>{const f=onClose;onClose=null;if(f)f()});
 $('bLast').onclick=()=>{const l=G.last;open(`<h2>Letzter Stich</h2><div style="--w:110px;--h:165px;display:flex;gap:16px;justify-content:center">${[[l.a,l.by],[l.b,1-l.by]].map(([c,p])=>`<div style="text-align:center"><div class="card" style="position:static">${face(c)}</div>${esc(nm(p))}</div>`).join('')}</div><p style="text-align:center;margin-top:10px">Gewonnen: <b>${esc(nm(l.w))}</b></p><div class="row"><button data-a="x">Schließen</button></div>`)};
-function showEnd(){const r=G.res,w=r.won?G.decl:1-G.decl,fin=+S.len&&M.no>=+S.len,a=M.tot;
+function showEnd(){const r=G.res,w=r.won?G.decl:1-G.decl,fin=G.fin,one=+S.len===1,a=total(),neu=G.neu||[];
   const head=nm(w)==='Du'?'Du hast gewonnen!':esc(nm(w))+' gewinnt';
   open(`<h2>${head}</h2><p class="big">${G.pts[0]} : ${G.pts[1]}</p><p>Augen: ${esc(nm(0))} ${G.pts[0]}, ${esc(nm(1))} ${G.pts[1]}. ${esc(nm(G.decl))} ${nm(G.decl)==='Du'?'brauchtest':'brauchte'} mindestens 61.${r.sw?' Schwarz: kein einziger Stich!':r.sn?' Schneider: höchstens 30 Augen!':''}</p>
-  <p><b>Abrechnung:</b> ${r.txt} = <b>${r.v}</b> für ${esc(nm(r.to)==='Du'?'dich':nm(r.to))}</p>
-  <table><tr><th>${+S.len?`Spiel ${M.no} von ${S.len}`:`Nach ${M.no} ${M.no===1?'Spiel':'Spielen'}`}</th><th>Gesamt</th></tr>${[0,1].map(p=>`<tr><td>${esc(nm(p))}</td><td><b>${a[p]}</b></td></tr>`).join('')}</table>
-  ${fin?`<h3>Partie beendet: ${a[0]===a[1]?'unentschieden':esc(nm(a[0]>a[1]?0:1))+' vorn'}</h3>`:''}<div class="row"><button data-a="${fin?'match':'next'}">${fin?'Neue Partie':'Nächstes Spiel'}</button><button class="alt" data-a="menu">Menü</button></div>`,()=>{if(G.phase==='end')fin?newMatch():newGame()})}
+  ${augen()?'':`<p><b>Abrechnung:</b> ${r.txt} = <b>${r.v}</b> für ${esc(nm(r.to)==='Du'?'dich':nm(r.to))}</p>`}
+  <table><tr><th>${one?'Einzelspiel':+S.len&&+S.len<300?`Spiel ${M.no} von ${S.len}`:`Nach ${M.no} ${M.no===1?'Spiel':'Spielen'}`}</th><th>Gesamt</th></tr>${[0,1].map(p=>`<tr><td>${esc(nm(p))}</td><td><b>${a[p]}</b></td></tr>`).join('')}</table>
+  ${neu.map(x=>`<p><b>Neu in der Bestenliste:</b> ${esc(x.n)}, Platz ${x.i}</p>`).join('')}
+  ${fin&&!one?`<h3>Partie beendet: ${a[0]===a[1]?'unentschieden':esc(nm(a[0]>a[1]?0:1))+' vorn'}</h3>`:''}<div class="row"><button data-a="${fin?'match':'next'}">${fin&&!one?'Neue Partie':'Nächstes Spiel'}</button><button class="alt" data-a="best">Bestenliste</button><button class="alt" data-a="menu">Menü</button></div>`,()=>{if(G.phase==='end')fin?newMatch():newGame()})}
 const sel=(k,l,o)=>`<label for="s-${k}">${l}<select id="s-${k}" data-s="${k}">${o.map(([v,t])=>`<option value="${v}"${String(S[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`;
-function menu(){const n=ST.l.reduce((a,x)=>a+x[0],0);open(`<h2>Menü</h2>
- ${sel('mode','Gegner',[['ai','Computer'],['two','Zu zweit an einem Gerät']])}${sel('level','Spielstärke',[[0,'Leicht'],[1,'Mittel'],[2,'Schwer']])}
+let bl=-1;
+function best(){const neu=(G.neu||[]).map(x=>x.id);open(`<div class="best"><h2>Bestenliste</h2><label for="b-l">Spielstärke<select id="b-l">${[[-1,'Alle'],...LV.map((t,i)=>[i,t]),[3,'Zu zweit']].map(([v,t])=>`<option value="${v}"${v===bl?' selected':''}>${t}</option>`).join('')}</select></label>
+ ${KIND.map(([k,t,s])=>{const L=top10(k,bl);return`<h3>${t}</h3><p>${s}</p><table><tr><th>Nr.</th><th>Name</th><th>Art</th><th>Punkte</th><th>Wann</th></tr>${[...Array(10).keys()].map(i=>{const x=L[i];return x?`<tr class="${neu.includes(x.id)?'neu':''}"><td>${i+1}</td><td>${esc(x.n)}</td><td>${x.a==='KI'?'KI':'M'}</td><td>${+x.v}</td><td>${esc(x.d)}</td></tr>`:`<tr><td>${i+1}</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`}).join('')}</table>`}).join('')}
+ <p style="margin-top:14px">M = Mensch, KI = Computer. Punkte sind die Augen aus den Stichen, 120 pro Spiel. Im Menü unter „Modus“ wählst du Einzelspiel, bis 300 oder bis 500 Punkte.</p>
+ <div class="row"><button data-a="x">Schließen</button><button class="alt" data-a="menu">Menü</button>${B.e.length?'<button class="alt" data-a="bdel">Bestenliste löschen</button>':''}</div></div>`,run)}
+D.addEventListener('change',e=>{if(e.target.id==='b-l'){bl=+e.target.value;best();$('b-l').focus()}});
+function menu(){S.opp=S.mode==='two'?'two':S.level;const n=ST.l.reduce((a,x)=>a+x[0],0);open(`<h2>Menü</h2>
+ ${sel('opp','Gegner',[['two','Mensch (zu zweit)'],...LV.map((t,i)=>[i,t])])}
  ${sel('deck','Kartenblatt',[['fr','Französisch'],['de','Deutsch'],['simple','Einfach, große Zeichen']])}${sel('speed','Tempo',[[0,'Langsam'],[1,'Normal'],[2,'Schnell']])}
- ${sel('len','Partie',[[0,'Ohne Ende'],[4,'4 Spiele'],[6,'6 Spiele'],[12,'12 Spiele']])}${sel('score','Zählweise',[['skat','Wie beim Skat'],['easy','Einfach: 2, 3 oder 4']])}${sel('kontra','Kontra und Re',[[0,'Aus'],[1,'An']])}
+ ${sel('len','Modus',[[0,'Ohne Ende'],[1,'Einzelspiel (1 Spiel)'],[300,'300 Punkte zum Sieg'],[500,'500 Punkte zum Sieg'],[4,'4 Spiele'],[6,'6 Spiele'],[12,'12 Spiele']])}${sel('score','Zählweise',[['skat','Wie beim Skat'],['easy','Einfach: 2, 3 oder 4']])}<p style="font-size:15px">Bei Einzelspiel, 300 und 500 Punkten zählen immer die Augen.</p>${sel('kontra','Kontra und Re',[[0,'Aus'],[1,'An']])}
  <label for="s-n0">Name unten<input id="s-n0" data-s="n0" maxlength="12" autocomplete="off" value="${esc(S.n0)}"></label><label for="s-n1">Name oben<input id="s-n1" data-s="n1" maxlength="12" autocomplete="off" value="${esc(S.n1)}"></label>
- <h3>Statistik gegen den Computer</h3><table><tr><th>Stärke</th><th>Spiele</th><th>Siege</th><th>Quote</th></tr>${['Leicht','Mittel','Schwer'].map((t,i)=>`<tr><td>${t}</td><td>${ST.l[i][0]}</td><td>${ST.l[i][1]}</td><td>${ST.l[i][0]?Math.round(ST.l[i][1]/ST.l[i][0]*100)+' %':'–'}</td></tr>`).join('')}</table>
+ <h3>Statistik gegen den Computer</h3><table><tr><th>Stärke</th><th>Spiele</th><th>Siege</th><th>Quote</th></tr>${LV.map((t,i)=>`<tr><td>${t}</td><td>${ST.l[i][0]}</td><td>${ST.l[i][1]}</td><td>${ST.l[i][0]?Math.round(ST.l[i][1]/ST.l[i][0]*100)+' %':'–'}</td></tr>`).join('')}</table>
  <p>Meiste Augen: ${ST.best}. Längste Siegesserie: ${ST.top}.</p>
- <div class="row"><button data-a="x">Weiterspielen</button><button class="alt" data-a="help">Regeln</button><button class="alt" data-a="match">Neue Partie</button>${n?'<button class="alt" data-a="reset">Statistik löschen</button>':''}</div>`,run)}
+ <div class="row"><button data-a="x">Weiterspielen</button><button data-a="best">Bestenliste</button><button class="alt" data-a="help">Regeln</button><button class="alt" data-a="match">Neue Partie</button>${n?'<button class="alt" data-a="reset">Statistik löschen</button>':''}</div>`,run)}
 $('bMenu').onclick=()=>{tok++;menu()};
-D.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=/^\d+$/.test(e.target.value)&&k[0]!=='n'?+e.target.value:e.target.value;store('os-set',S);draw()});
+D.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=/^\d+$/.test(e.target.value)&&k[0]!=='n'?+e.target.value:e.target.value;if(k==='opp'){S.mode=S.opp==='two'?'two':'ai';if(S.opp!=='two')S.level=S.opp}store('os-set',S);draw()});
 D.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset.a;if(!a)return;
   if(a==='reset'){if(b.dataset.sure){Object.assign(ST,{l:[[0,0],[0,0],[0,0]],best:0,streak:0,top:0});store('os-stat',ST);menu()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?'}return}
-  if(a==='menu')return menu();if(a==='help')return help();if(a==='match'){onClose=null;D.close();return newMatch()}D.close()});
+  if(a==='bdel'){if(b.dataset.sure){B.e=[];store('os-best',B);best()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?'}return}
+  if(a==='best')return best();if(a==='menu')return menu();if(a==='help')return help();if(a==='match'){onClose=null;D.close();return newMatch()}D.close()});
 function help(){open(`<h2>So geht Offiziersskat</h2>
 <p><b>Ziel:</b> Wer den Trumpf bestimmt, braucht mindestens 61 von 120 Augen. Sonst gewinnt der andere, auch bei 60 zu 60.</p>
 <h3>Ablauf</h3><ul><li>Jeder hat 16 Karten: 8 verdeckte, darauf 8 offene.</li><li>Einer sieht seine ersten 4 offenen Karten und wählt Trumpf. Das wechselt nach jedem Spiel.</li><li>Wenn im Menü eingeschaltet: Der andere darf „Kontra“ sagen, dann zählt das Spiel doppelt. Die Antwort „Re“ verdoppelt noch einmal.</li><li>Wer Trumpf gewählt hat, spielt die erste Karte. Wer den Stich gewinnt, spielt als Nächster aus.</li><li>Nach dem Stich werden frei gewordene Karten umgedreht.</li></ul>
