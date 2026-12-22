@@ -32,7 +32,7 @@ footer button{flex:1;max-width:170px;padding-inline:2px;background:none;color:#d
 .dim{filter:brightness(.5)}
 .tip{outline:5px solid #ffd400;z-index:2}
 #mid{position:relative;height:var(--h);display:flex;align-items:center;justify-content:center;gap:var(--g)}
-.slot,#mid .card{position:static;width:var(--w);height:var(--h);background:var(--red)}
+.slot,#mid .card{position:relative;width:var(--w);height:var(--h);background:var(--red)}
 #mid .card{background:#fff}#mid .win{outline:4px solid #6db3f2}
 .trump{align-self:center;justify-self:center;width:calc(var(--w)*.98);margin-left:calc(var(--w)*.2);aspect-ratio:1;background:#fff;z-index:1}
 .trump svg{display:block;width:100%;height:100%}
@@ -221,7 +221,7 @@ $('bTip').onclick=()=>{tip=think(G,2);draw()};
 const D=$('dlg');let onClose=null;
 function open(h,close){D.innerHTML=h;onClose=close||null;if(!D.open)D.showModal();D.scrollTop=0}
 D.addEventListener('close',()=>{const f=onClose;onClose=null;if(f)f()});
-$('bLast').onclick=()=>{const l=G.last;open(`<h2>Letzter Stich</h2><div style="--w:110px;--h:165px;display:flex;gap:16px;justify-content:center">${[[l.a,l.by],[l.b,1-l.by]].map(([c,p])=>`<div style="text-align:center"><div class="card" style="position:static">${face(c)}</div>${esc(nm(p))}</div>`).join('')}</div><p style="text-align:center;margin-top:10px">Gewonnen: <b>${esc(nm(l.w))}</b></p><div class="row"><button data-a="x">Schließen</button></div>`)};
+$('bLast').onclick=()=>{const l=G.last;open(`<h2>Letzter Stich</h2><div style="--w:110px;--h:165px;display:flex;gap:16px;justify-content:center">${[[l.a,l.by],[l.b,1-l.by]].map(([c,p])=>`<div style="text-align:center"><div class="card" style="position:relative">${face(c)}</div>${esc(nm(p))}</div>`).join('')}</div><p style="text-align:center;margin-top:10px">Gewonnen: <b>${esc(nm(l.w))}</b></p><div class="row"><button data-a="x">Schließen</button></div>`)};
 function showEnd(){const r=G.res,w=r.won?G.decl:1-G.decl,fin=G.fin,one=+S.len===1,a=total(),neu=G.neu||[];
   const head=nm(w)==='Du'?'Du hast gewonnen!':esc(nm(w))+' gewinnt';
   open(`<h2>${head}</h2><p class="big">${G.pts[0]} : ${G.pts[1]}</p><p>Augen: ${esc(nm(0))} ${G.pts[0]}, ${esc(nm(1))} ${G.pts[1]}. ${esc(nm(G.decl))} ${nm(G.decl)==='Du'?'brauchtest':'brauchte'} mindestens 61.${r.sw?' Schwarz: kein einziger Stich!':r.sn?' Schneider: höchstens 30 Augen!':''}</p>
