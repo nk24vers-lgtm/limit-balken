@@ -1,0 +1,6 @@
+Kartenbilder in img/ (König, Dame, Bube): Kartensatz "xskat-french-large" aus PySolFC,
+Copyright 1999 Gunter Gerhardt, 2000 T. Kirk. Lizenz: GNU GPL Version 2 oder später.
+Quelle: Debian/Ubuntu-Paket pysolfc-cardsets, ursprünglich aus dem Spiel XSkat (http://www.xskat.de).
+Geändert am 22.12.2026: Eckzeichen entfernt, vergrößert, geschärft, als WebP gespeichert.
+Das Spiel in diesem Ordner steht deshalb ebenfalls unter der GNU GPL Version 2 oder später:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
