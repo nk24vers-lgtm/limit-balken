@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Offiziersskat</title>
+<meta name="claude:search" content="Kartenspiel Offiziersskat für zwei, auch Bauernskat, Kutscherskat oder Officers' Skat genannt. Man spielt gegen den Computer in drei Stärken oder zu zweit an einem Gerät, wählt Trumpf und sammelt Stiche. Dunkler Kartentisch mit blauen Kartenrücken, französischem, deutschem oder einfachem Blatt, Tipp, Zurück und Statistik.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#232323;--ink:#f4f4f4;--red:#f00;--mute:#b5b5b5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 Roboto,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;padding:6px 14px;background:#3d3d3d;color:#fff;border-radius:6px}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #6db3f2;outline-offset:2px}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+footer{background:#000;display:flex;gap:4px;justify-content:center;padding:4px 8px}
+footer button{flex:1;max-width:170px;padding-inline:2px;background:none;color:#ddd;font-size:16px;white-space:nowrap}
+#table{container-type:size;display:grid;place-items:center}
+#in{--w:min(calc(100cqw/5.5),calc((100cqh - 8px)/8.85));--h:calc(var(--w)*1.5);--g:calc(var(--w)*.16);--cols:4;display:grid;grid-template-columns:calc(var(--w)*.66) auto;grid-template-rows:auto auto auto;gap:var(--g)}
+.lab{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;gap:16px;font-size:clamp(14px,calc(var(--w)*.17),20px);line-height:1.1;white-space:nowrap}
+.lab b{font-weight:400;font-size:1.15em}.lab.on b{color:var(--red)}
+.lab i{writing-mode:horizontal-tb;transform:rotate(180deg);font-style:normal;font-size:1.6em}
+.lab small{font-size:.9em;color:var(--mute)}
+.hand{display:grid;grid-template-columns:repeat(var(--cols),var(--w));gap:var(--g)}
+.pile{position:relative;width:var(--w);height:calc(var(--w)*1.66)}
+.card{position:absolute;inset:0 auto auto 0;width:var(--w);height:var(--h);padding:0;min-height:0;border-radius:0;background:#fff;overflow:hidden;display:block}
+.pile .card{top:calc(var(--w)*.16)}.pile .back{top:0}
+.card svg{display:block;width:100%;height:100%}
+.card:disabled{opacity:1}
+.dim{filter:brightness(.5)}
+.tip{outline:5px solid #ffd400;z-index:2}
+#mid{position:relative;height:var(--h);display:flex;align-items:center;justify-content:center;gap:var(--g)}
+.slot,#mid .card{position:static;width:var(--w);height:var(--h);background:var(--red)}
+#mid .card{background:#fff}#mid .win{outline:4px solid #6db3f2}
+.trump{align-self:center;justify-self:center;width:calc(var(--w)*.98);margin-left:calc(var(--w)*.2);aspect-ratio:1;background:#fff;z-index:1}
+.trump svg{display:block;width:100%;height:100%}
+#ask{width:100%;text-align:center}#ask p{margin:0 0 8px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.suits{display:flex;gap:var(--g)}
+.suits button{width:calc(var(--w)*.7);height:calc(var(--w)*.7);min-height:44px;padding:0;background:#fff;border-radius:0}
+.suits svg{display:block;width:100%;height:100%}
+.from0{animation:up .3s}.from1{animation:down .3s}.flip{animation:flip .35s}
+@keyframes up{from{transform:translateY(70%)}}@keyframes down{from{transform:translateY(-70%)}}@keyframes flip{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@container (min-aspect-ratio:1/1){#in{--w:min(calc(100cqw/10.2),calc((100cqh - 8px)/5.3),180px);--cols:8}.suits{justify-content:center}}
+dialog{border:0;border-radius:8px;background:#333;color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px);padding:20px;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog h2{font:700 30px/1.1 Roboto,sans-serif;margin:0 0 10px}
+dialog h3{margin:16px 0 4px;font-size:19px}dialog p,dialog ul{margin:0 0 10px}dialog ul{padding-left:20px}
+dialog button{background:#2f7fc4}dialog button.alt{background:#555}
+dialog .row{margin-top:14px}
+label{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:center;margin:8px 0;font-weight:700}
+select,input{min-height:44px;border:1px solid #888;border-radius:6px;background:#222;padding:4px 8px;width:100%}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid #666;text-align:right}td:first-child,th:first-child{text-align:left}
+.big{font:700 44px/1 Roboto,sans-serif}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="f0" viewBox="0 0 40 40"><g fill="#1b1b1f"><circle cx="20" cy="11" r="8.5"/><circle cx="10.5" cy="23" r="8.5"/><circle cx="29.5" cy="23" r="8.5"/><path d="M17 18h6c0 9 2 14 6 18H11c4-4 6-9 6-18z"/></g></symbol>
+<symbol id="f1" viewBox="0 0 40 40"><path fill="#1b1b1f" d="M20 2c4 8 16 14 16 23 0 9-10 10-14 4 0 4 2 7 5 9H13c3-2 5-5 5-9-4 6-14 5-14-4C4 16 16 10 20 2z"/></symbol>
+<symbol id="f2" viewBox="0 0 40 40"><path fill="#c8202b" d="M20 37C14 28 3 22 3 12.500 3 3 16 1 20 11 24 1 37 3 37 12.500 37 22 26 28 20 37z"/></symbol>
+<symbol id="f3" viewBox="0 0 40 40"><path fill="#c8202b" d="M20 2c4 7 8 12 13 18-5 6-9 11-13 18C16 31 12 26 7 20 12 14 16 9 20 2z"/></symbol>
+<symbol id="g0" viewBox="0 0 40 40"><path d="M19 1h3v7h-3z" fill="#5b3a17"/><path d="M8 17c0 12 6 18 12 22 6-4 12-10 12-22z" fill="#d79b2c"/><path d="M12 19c0 8 3 13 6 16-1-6-2-11-1-16z" fill="#f3cf6b"/><path d="M5 18C5 9 12 6 20 6s15 3 15 12c-9 3-21 3-30 0z" fill="#3f6b2a"/></symbol>
+<symbol id="g1" viewBox="0 0 40 40"><path d="M20 2c5 6 16 11 16 20 0 7-8 9-13 6l1 10h-6l-1-10C12 31 4 29 4 22 4 13 15 8 20 2z" fill="#2f8a3c"/><path d="M20 8v24M20 20l-8 3M20 20l8 3" stroke="#bfe08e" stroke-width="1.800" fill="none"/></symbol>
+<symbol id="g2" viewBox="0 0 40 40"><use href="#f2"/></symbol>
+<symbol id="g3" viewBox="0 0 40 40"><circle cx="20" cy="21" r="16" fill="#e3a51f"/><path d="M4 21a16 16 0 0 0 32 0z" fill="#c8202b"/><path d="M4 18h32v5H4z" fill="#2f8a3c"/><circle cx="20" cy="29" r="3" fill="#2a1a08"/><path d="M19 29h2v7h-2z" fill="#2a1a08"/><circle cx="20" cy="4" r="3" fill="#8a5a10"/></symbol>
+<symbol id="bk" viewBox="0 0 100 150"><path fill="#fff" d="M0 0h100v150H0z"/><path fill="#1f5f9e" d="M1 1h98v148H1z"/><path fill="none" stroke="#dcecfa" stroke-width="7" stroke-dasharray="1.6 2.2" d="M8 8h84v134H8z"/><path fill="none" stroke="#fff" stroke-width="1.2" d="M3 3h94v144H3zM13 13h74v124H13z"/><path fill="#4a94d3" d="M16 16h68v118H16z"/><path fill="url(#net)" d="M16 16h68v118H16z"/><g fill="#1f5f9e" stroke="#fff"><circle cx="8" cy="8" r="6"/><circle cx="92" cy="8" r="6"/><circle cx="8" cy="142" r="6"/><circle cx="92" cy="142" r="6"/></g><g fill="#fff"><circle cx="8" cy="8" r="2"/><circle cx="92" cy="8" r="2"/><circle cx="8" cy="142" r="2"/><circle cx="92" cy="142" r="2"/></g><path stroke="#fff" d="M16 75h68M50 55v40"/><ellipse cx="50" cy="75" rx="18" ry="15" fill="#4a94d3" stroke="#fff" stroke-width="2"/><g fill="none" stroke="#fff"><ellipse cx="50" cy="75" rx="5" ry="13"/><ellipse cx="50" cy="75" rx="5" ry="13" transform="rotate(60 50 75)"/><ellipse cx="50" cy="75" rx="5" ry="13" transform="rotate(120 50 75)"/></g></symbol>
+<pattern id="net" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5L2.500 0 5 2.500 2.500 5z" fill="none" stroke="#b9dbf5" stroke-width=".6"/></pattern>
+</defs></svg>
+<div id="app">
+
+<main id="table"><div id="in"></div></main>
+<footer><button id="bUndo">Zurück</button><button id="bTip">Tipp</button><button id="bLast">Letzter Stich</button><button id="bMenu">Menü</button></footer>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+// Karte 0..31: Farbe = c>>3 (0 Kreuz, 1 Pik, 2 Herz, 3 Karo), Rang = c&7 (7 8 9 D K 10 A B). Trumpf 4 = Grand.
+const $=i=>document.getElementById(i),PTS=[0,0,0,3,4,10,11,2],BASE=[12,11,10,9,24];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eff=(c,t)=>(c&7)===7||(c>>3)===t?4:c>>3;
+const str=(c,t)=>(c&7)===7?103-(c>>3):(c>>3)===t?50+(c&7):c&7;
+const beats=(l,c,t)=>{const a=eff(l,t),b=eff(c,t);return a===b?str(c,t)>str(l,t):b===4};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function legal(s,p){const o=[];let f=false;for(let i=0;i<8;i++){const c=s.up[p][i];if(c<0)continue;
+  const m=s.lead>=0&&eff(c,s.trump)===eff(s.lead,s.trump);if(m&&!f){f=true;o.length=0}if(!f||m)o.push(i)}return o}
+// Führt einen Zug aus. Liefert den Gewinner, wenn der Stich fertig ist, sonst -1.
+function move(s,p,i){const c=s.up[p][i];s.up[p][i]=-1;if(s.lead<0){s.lead=c;s.turn=1-p;return-1}
+  const w=beats(s.lead,c,s.trump)?p:1-p;s.pts[w]+=PTS[s.lead&7]+PTS[c&7];s.tricks[w]++;s.lead=-1;s.turn=w;
+  for(let q=0;q<2;q++)for(let k=0;k<8;k++)if(s.up[q][k]<0&&s.dn[q][k]>=0){s.up[q][k]=s.dn[q][k];s.dn[q][k]=-1}return w}
+const copy=s=>({up:s.up.map(a=>a.slice()),dn:s.dn.map(a=>a.slice()),pts:s.pts.slice(),tricks:s.tricks.slice(),lead:s.lead,turn:s.turn,trump:s.trump,decl:s.decl});
+const over=s=>s.tricks[0]+s.tricks[1]===16;
+
+// ---- Computergegner: kennt nur, was auch ein Mensch am Tisch sieht ----
+const keep=(c,t)=>{const r=c&7;return r===7?6:(c>>3)===t?3+r*.4:r===6?3:r===5?1:0};
+function follow(s,p){let b=-1,bv=-1e9;for(const i of legal(s,p)){const c=s.up[p][i],x=PTS[s.lead&7]+PTS[c&7],v=(beats(s.lead,c,s.trump)?x+1:-x)-keep(c,s.trump);if(v>bv){bv=v;b=i}}return[b,bv]}
+function policy(s){const p=s.turn;if(s.lead>=0)return follow(s,p)[0];let b=-1,bv=-1e9;
+  for(const i of legal(s,p)){s.lead=s.up[p][i];const v=-follow(s,1-p)[1]-keep(s.lead,s.trump)*.8;if(v>bv){bv=v;b=i}}s.lead=-1;return b}
+function util(s,p){const win=s.pts[s.decl]>60?s.decl:1-s.decl,d=(s.pts[p]-s.pts[1-p])/120;return(win===p?1:-1)+d*.6}
+function rollout(s){while(!over(s))move(s,s.turn,policy(s));return s}
+function exact(s,p,a,b){if(over(s))return util(s,p);const mx=s.turn===p;let v=mx?-9:9;
+  for(const i of legal(s,s.turn)){const n=copy(s);move(n,s.turn,i);const x=exact(n,p,a,b);if(mx){if(x>v)v=x;if(v>a)a=v}else{if(x<v)v=x;if(v<b)b=v}if(a>=b)break}return v}
+// vis(q,k): liegt die obere Karte sichtbar? Alle anderen werden neu gemischt.
+function sample(s,vis){const n=copy(s),pool=[];for(let q=0;q<2;q++)for(let k=0;k<8;k++){if(n.dn[q][k]>=0)pool.push(n.dn[q][k]);if(n.up[q][k]>=0&&!vis(q,k))pool.push(n.up[q][k])}
+  shuffle(pool);for(let q=0;q<2;q++)for(let k=0;k<8;k++){if(n.dn[q][k]>=0)n.dn[q][k]=pool.pop();if(n.up[q][k]>=0&&!vis(q,k))n.up[q][k]=pool.pop()}return n}
+const all=()=>true;
+function think(s,level){const p=s.turn,L=legal(s,p);if(L.length===1)return L[0];
+  if(level===0)return Math.random()<.3?L[Math.random()*L.length|0]:policy(s);
+  const left=16-s.tricks[0]-s.tricks[1],hid=s.dn.flat().some(c=>c>=0);let sc=L.map(()=>0);
+  if(level===2&&!hid&&left<=6){sc=L.map(i=>{const n=copy(s);move(n,p,i);return exact(n,p,-9,9)})}
+  else{const end=performance.now()+(level===2?320:60),max=level===2?1500:14;for(let k=0;k<max&&(k<4||performance.now()<end);k++){const b=sample(s,all);L.forEach((i,j)=>{const n=copy(b);move(n,p,i);sc[j]+=util(rollout(n),p)})}}
+  let b=0;sc.forEach((v,j)=>{if(v>sc[b]+1e-9)b=j});return L[b]}
+function winRate(s,decl,trump,vis,n){let w=0;for(let k=0;k<n;k++){const x=sample(s,vis);x.trump=trump;x.decl=x.turn=decl;x.lead=-1;w+=rollout(x).pts[decl]>60?1:0}return w/n}
+function bestTrump(s,p,vis,level){let b=0,bv=-9;for(let t=0;t<5;t++){let v;
+  if(level===0){v=0;for(let k=0;k<4;k++)if(eff(s.up[p][k],t)===4)v++;if(t===4)v=v*1.6-1}
+  else v=winRate(s,p,t,vis,level===2?160:40)+BASE[t]*.002;if(v>bv){bv=v;b=t}}return b}
+
+// ---- Abrechnung ----
+function result(s){const d=s.decl,won=s.pts[d]>60,l=won?1-d:d,sw=s.tricks[l]===0,sn=s.pts[l]<=30;
+  const has=j=>s.jacks.includes(j),first=has(0);let n=1;while(n<4&&has(n)===first)n++;
+  const parts=[`${BASE[s.trump]} (${tName(s.trump)})`,`${n+1} (${first?'mit':'ohne'} ${n}, Spiel ${n+1})`];let v=BASE[s.trump]*(n+1);
+  if(S.score==='easy'){v=sw?4:sn?3:2;parts.length=0;parts.push(sw?'Schwarz 4':sn?'Schneider 3':'Sieg 2')}
+  else if(sw){v*=4;parts.push('4 (Schwarz)')}else if(sn){v*=2;parts.push('2 (Schneider)')}
+  if(s.kontra){v*=2;parts.push('2 (Kontra)')}if(s.re){v*=2;parts.push('2 (Re)')}
+  if(S.score==='easy')return{won,sw,sn,v,to:1-l,txt:parts.join(' × ')};
+  if(!won){v*=-2;parts.push('−2 (verloren)')}return{won,sw,sn,v,to:d,txt:parts.join(' × ')}}
+
+// ---- Spielstand ----
+const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const S=load('os-set',{mode:'ai',level:1,deck:'fr',speed:1,score:'skat',len:0,n0:'Du',n1:'KI',kontra:0});
+const ST=load('os-stat',{l:[[0,0],[0,0],[0,0]],best:0,streak:0,top:0});
+let M,G,hist=[],tok=0,tip=null,fresh=[];
+const DT=[1.7,1,.5],wait=ms=>new Promise(r=>setTimeout(r,ms*DT[S.speed]));
+const human=p=>p===0||S.mode==='two',nm=p=>(p?S.n1:S.n0)||(p?'KI':'Du');
+const tName=t=>(S.deck==='de'?['Eichel','Grün','Herz','Schellen','Grand']:['Kreuz','Pik','Herz','Karo','Grand'])[t];
+function newMatch(){M={tot:[0,0],no:0,opener:Math.random()<.5?0:1};newGame()}
+function newGame(){tok++;hist=[];tip=null;fresh=[];const d=shuffle([...Array(32).keys()]);M.no++;
+  G={up:[d.slice(0,8),d.slice(8,16)],dn:[d.slice(16,24),d.slice(24,32)],pts:[0,0],tricks:[0,0],lead:-1,leadBy:0,turn:M.opener,trump:-1,decl:M.opener,kontra:false,re:false,phase:'choose',show:null,last:null,jacks:[]};
+  G.jacks=[...G.up[M.opener],...G.dn[M.opener]].filter(c=>(c&7)===7).map(c=>c>>3);run()}
+const deal=p=>G.phase==='choose'?(p===G.decl?4:0):G.phase==='kontra'?4:G.phase==='re'?(p===G.decl?8:4):8;
+const vis=(q,k)=>k<deal(q);
+const actor=()=>G.phase==='choose'||G.phase==='re'?G.decl:G.phase==='kontra'?1-G.decl:G.turn;
+function save(){store('os-game',{M,G})}
+async function run(){const me=++tok;save();draw();if(G.phase==='end'){showEnd();return}if(G.show){await wait(1100);if(me!==tok)return;G.show=null;G.phase=over(G)?'end':'play';if(G.phase==='end')finish();return run()}
+  const p=actor();if(human(p))return;await wait(G.phase==='play'?450:900);if(me!==tok)return;const lv=+S.level;
+  if(G.phase==='choose')choose(bestTrump(G,p,vis,lv));
+  else if(G.phase==='kontra')kontra(lv>0&&winRate(G,G.decl,G.trump,vis,120)<.3);
+  else if(G.phase==='re')re(winRate(G,G.decl,G.trump,vis,120)>.68);
+  else play(think(G,lv))}
+function mark(){hist.push(JSON.stringify(G))}
+function choose(t){if(human(actor()))mark();G.trump=t;G.phase=S.kontra?'kontra':'play';G.turn=G.decl;run()}
+function kontra(y){if(human(actor()))mark();G.kontra=y;G.phase=y?'re':'play';G.turn=G.decl;run()}
+function re(y){if(human(actor()))mark();G.re=y;G.phase='play';run()}
+function play(i){const p=G.turn;if(G.phase!=='play'||G.show||!legal(G,p).includes(i))return;if(human(p))mark();tip=null;
+  const c=G.up[p][i],l=G.lead,first=l<0;if(first)G.leadBy=p;const down=G.dn.map(a=>a.slice()),w=move(G,p,i);
+  if(!first){G.show=G.last={a:l,b:c,by:G.leadBy,w};fresh=down.flatMap((a,q)=>a.map((x,k)=>x>=0&&G.dn[q][k]<0?q*8+k:-1)).filter(x=>x>=0)}run()}
+function finish(){const r=result(G);G.res=r;M.tot[r.to]+=r.v;M.opener=1-M.opener;
+  if(S.mode==='ai'){const w=(r.won?G.decl:1-G.decl)===0,a=ST.l[S.level];a[0]++;if(w){a[1]++;ST.streak++;ST.top=Math.max(ST.top,ST.streak)}else ST.streak=0;ST.best=Math.max(ST.best,G.pts[0]);store('os-stat',ST)}}
+
+// ---- Karten zeichnen ----
+const use=(s,x,y,w,r)=>`<use href="#${S.deck==='de'?'g':'f'}${s}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"${r?` transform="rotate(180 ${x} ${y})"`:''}/>`;
+const rank=r=>['7','8','9',S.deck==='de'?'O':'D','K','10',S.deck==='de'?'D':'A',S.deck==='de'?'U':'B'][r];
+const col=s=>S.deck==='de'?['#7a4a10','#1f6e2b','#c8202b','#a8690a'][s]:s<2?'#1b1b1f':'#c8202b';
+const PIP=(()=>{const L=34,R=66,C=50,b=[[L,30],[R,30],[L,75],[R,75],[L,120],[R,120]];return[[...b,[C,52]],[...b,[C,52],[C,98]],[[L,30],[R,30],[L,60],[R,60],[L,90],[R,90],[L,120],[R,120],[C,75]],0,0,[[L,30],[R,30],[L,60],[R,60],[L,90],[R,90],[L,120],[R,120],[C,45],[C,105]]]})();
+function figure(s,r){const a=['#24407f','#24407f','#b3202c','#b3202c'][s],b=['#b3202c','#3c7a3a','#24407f','#d39a22'][s];
+  const hat=r===4?'<path d="M34 34l-3-18 10 8 9-12 9 12 10-8-3 18z" fill="#e8b52e" stroke="#7a5410"/><path d="M39 47c0 20 22 20 22 0-4 6-18 6-22 0z" fill="#8a5a2b"/>':
+   r===3?'<path d="M45 50h10v8l-5 7-5-7z" fill="#f6d3b0"/><path d="M37 34c-9 8-7 24-4 31 6-2 8-8 7-16zM63 34c9 8 7 24 4 31-6-2-8-8-7-16z" fill="#b5532a"/><circle cx="50" cy="42" r="12" fill="#f6d3b0"/><path d="M37 42c1-12 25-12 26 0-6-5-20-5-26 0z" fill="#b5532a"/><path d="M37 34l-1-10 8 5 6-9 6 9 8-5-1 10z" fill="#e8b52e" stroke="#7a5410"/>':
+   `<path d="M34 36c0-16 32-16 32 0z" fill="${b}"/><path d="M62 30c12-4 14-14 10-20-8 4-12 12-10 20z" fill="#fff" stroke="#555"/><path d="M37 36v12h4V36zM59 36v12h4V36z" fill="#6b431d"/>`;
+  const face='<circle cx="50" cy="42" r="13" fill="#f6d3b0"/>',eyes='<circle cx="45.500" cy="41" r="1.500" fill="#222"/><circle cx="54.500" cy="41" r="1.500" fill="#222"/><path d="M46 48q4 3 8 0" stroke="#a33" stroke-width="1.500" fill="none"/>';
+  return`<g><path d="M20 75c2-14 14-20 30-20s28 6 30 20z" fill="${a}"/><path d="M40 56h20l-4 19H44z" fill="${b}"/><path d="M38 55h24v5H38z" fill="#e8b52e"/><circle cx="50" cy="67" r="2.500" fill="#e8b52e"/>${r===3?hat:face+hat}${eyes}</g>`}
+function face(c){const s=c>>3,r=c&7,t=rank(r),k=col(s);let m='';
+  const ix=[13,87].map(x=>`<text x="${x}" y="23" text-anchor="middle" font-family="Roboto Slab,Georgia,serif" font-weight="700" font-size="25" ${t.length>1?`textLength="23" lengthAdjust="spacingAndGlyphs"`:''} fill="${k}">${t}</text>${use(s,x,37,13)}`).join('');
+  if(S.deck==='simple')return`<svg viewBox="0 0 100 150" aria-hidden="true"><text x="50" y="68" text-anchor="middle" font-family="Roboto Slab,Georgia,serif" font-weight="700" font-size="70" fill="${k}">${t}</text>${use(s,50,108,60)}</svg>`;
+  if(r===6)m=use(s,50,75,24);
+  else if(PIP[r])m=PIP[r].map(([x,y])=>use(s,x,y,20,y>76)).join('');
+  else{const f=figure(s,r);m=`<rect x="20" y="10" width="60" height="130" fill="#fff" stroke="#333" stroke-width=".7"/><svg x="20" y="10" width="60" height="65" viewBox="20 10 60 65">${f}</svg><g transform="rotate(180 50 75)"><svg x="20" y="10" width="60" height="65" viewBox="20 10 60 65">${f}</svg></g><path d="M20 75h60" stroke="#e8b52e" stroke-width="2"/>`}
+  return`<svg viewBox="0 0 100 150" aria-hidden="true">${m}${ix}<g transform="rotate(180 50 75)">${ix}</g></svg>`}
+const cName=c=>tName(c>>3)+' '+(S.deck==='de'?['7','8','9','Ober','König','10','Daus','Unter']:['7','8','9','Dame','König','10','Ass','Bube'])[c&7];
+
+function side(p){const a=G.phase!=='end'&&!G.show&&actor()===p,can=G.phase==='play'&&a?legal(G,p):[],mine=human(p);let h='';
+  const order=p?[4,5,6,7,0,1,2,3]:[0,1,2,3,4,5,6,7];for(const k of order){const d=deal(p),dealt=k<4||(G.phase==='play'||G.phase==='end'||G.phase==='re'&&p===G.decl);
+    let u=G.up[p][k],n=G.dn[p][k];const nw=G.show&&fresh.includes(p*8+k);if(nw){n=u;u=-1}
+    let x='';if(dealt&&n>=0)x+='<span class="card back"><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#bk"/></svg></span>';
+    if(u>=0&&k<d){const ok=can.includes(k)&&mine;x+=`<button class="card ${ok?'ok':mine&&can.length?'dim':''} ${tip===k&&ok?'tip':''} ${!G.show&&fresh.includes(p*8+k)?'flip':''}" data-p="${p}" data-k="${k}" ${ok?'':'disabled'} aria-label="${cName(u)}">${face(u)}</button>`}
+    h+=`<div class="pile">${x}</div>`}
+  const o=M.tot[p];return`<div class="lab ${a?'on':''}" style="${p?'':'flex-direction:row-reverse'}"><b>${esc(nm(p))}</b><i title="Augen">${G.pts[p]}</i><small>Gesamt ${o}</small></div><section class="hand" aria-label="${esc(nm(p))}">${h}</section>`}
+const tile=t=>t<4?`<svg viewBox="-3 -3 46 46">${use(t,20,20,40)}</svg>`:`<svg viewBox="27 8 46 46">${figure(0,7)}</svg>`;
+function middle(){const p=actor(),q=S.mode==='two'?esc(nm(p))+': ':'',lab=t=>`<div class="lab"><small>${t}</small></div>`,tr=`<div class="trump" role="img" aria-label="Trumpf ${tName(Math.max(0,G.trump))}">${G.trump<0?'':tile(G.trump)}</div>`;
+  if(G.phase==='choose')return human(p)?lab(q+'Trumpf wählen')+`<div id="mid"><div id="ask"><div class="suits">${[0,1,2,3,4].map(t=>`<button data-t="${t}" aria-label="${tName(t)}" title="${tName(t)}">${tile(t)}</button>`).join('')}</div></div></div>`:lab(esc(nm(p))+' wählt')+'<div id="mid"></div>';
+  if(G.phase==='kontra'||G.phase==='re'){const k=G.phase==='kontra';return tr+`<div id="mid"><div id="ask"><p>${human(p)?q+(k?'Kontra sagen?':'Kontra! Mit Re antworten?'):esc(nm(p))+' überlegt …'}</p>${human(p)?`<div class="row"><button data-y="0">Nein</button><button data-y="1">${k?'Kontra':'Re'}</button></div>`:''}</div></div>`}
+  const s=G.show,e='<div class="slot"></div>';let t=e+e;
+  if(s)t=`<div class="card ${s.w===s.by?'win':''}">${face(s.a)}</div><div class="card from${1-s.by} ${s.w!==s.by?'win':''}">${face(s.b)}</div>`;
+  else if(G.lead>=0)t=`<div class="card from${G.leadBy}">${face(G.lead)}</div>`+e;
+  return tr+`<div id="mid">${t}</div>`}
+function draw(){$('in').innerHTML=side(1)+middle()+side(0);if(!G.show)fresh=[];
+  $('bUndo').disabled=!hist.length;$('bTip').disabled=!(G.phase==='play'&&!G.show&&human(G.turn));$('bLast').disabled=!G.last}
+$('in').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.t)choose(+d.t);else if(d.y)G.phase==='kontra'?kontra(d.y==='1'):re(d.y==='1');else if(d.k)play(+d.k)};
+$('bUndo').onclick=()=>{if(!hist.length)return;const h=hist;if(G.phase==='end')return;G=JSON.parse(h.pop());tip=null;fresh=[];run()};
+$('bTip').onclick=()=>{tip=think(G,2);draw()};
+
+// ---- Fenster ----
+const D=$('dlg');let onClose=null;
+function open(h,close){D.innerHTML=h;onClose=close||null;if(!D.open)D.showModal();D.scrollTop=0}
+D.addEventListener('close',()=>{const f=onClose;onClose=null;if(f)f()});
+$('bLast').onclick=()=>{const l=G.last;open(`<h2>Letzter Stich</h2><div style="--w:110px;--h:165px;display:flex;gap:16px;justify-content:center">${[[l.a,l.by],[l.b,1-l.by]].map(([c,p])=>`<div style="text-align:center"><div class="card" style="position:static">${face(c)}</div>${esc(nm(p))}</div>`).join('')}</div><p style="text-align:center;margin-top:10px">Gewonnen: <b>${esc(nm(l.w))}</b></p><div class="row"><button data-a="x">Schließen</button></div>`)};
+function showEnd(){const r=G.res,w=r.won?G.decl:1-G.decl,fin=+S.len&&M.no>=+S.len,a=M.tot;
+  const head=nm(w)==='Du'?'Du hast gewonnen!':esc(nm(w))+' gewinnt';
+  open(`<h2>${head}</h2><p class="big">${G.pts[0]} : ${G.pts[1]}</p><p>Augen: ${esc(nm(0))} ${G.pts[0]}, ${esc(nm(1))} ${G.pts[1]}. ${esc(nm(G.decl))} ${nm(G.decl)==='Du'?'brauchtest':'brauchte'} mindestens 61.${r.sw?' Schwarz: kein einziger Stich!':r.sn?' Schneider: höchstens 30 Augen!':''}</p>
+  <p><b>Abrechnung:</b> ${r.txt} = <b>${r.v}</b> für ${esc(nm(r.to)==='Du'?'dich':nm(r.to))}</p>
+  <table><tr><th>${+S.len?`Spiel ${M.no} von ${S.len}`:`Nach ${M.no} ${M.no===1?'Spiel':'Spielen'}`}</th><th>Gesamt</th></tr>${[0,1].map(p=>`<tr><td>${esc(nm(p))}</td><td><b>${a[p]}</b></td></tr>`).join('')}</table>
+  ${fin?`<h3>Partie beendet: ${a[0]===a[1]?'unentschieden':esc(nm(a[0]>a[1]?0:1))+' vorn'}</h3>`:''}<div class="row"><button data-a="${fin?'match':'next'}">${fin?'Neue Partie':'Nächstes Spiel'}</button><button class="alt" data-a="menu">Menü</button></div>`,()=>{if(G.phase==='end')fin?newMatch():newGame()})}
+const sel=(k,l,o)=>`<label for="s-${k}">${l}<select id="s-${k}" data-s="${k}">${o.map(([v,t])=>`<option value="${v}"${String(S[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`;
+function menu(){const n=ST.l.reduce((a,x)=>a+x[0],0);open(`<h2>Menü</h2>
+ ${sel('mode','Gegner',[['ai','Computer'],['two','Zu zweit an einem Gerät']])}${sel('level','Spielstärke',[[0,'Leicht'],[1,'Mittel'],[2,'Schwer']])}
+ ${sel('deck','Kartenblatt',[['fr','Französisch'],['de','Deutsch'],['simple','Einfach, große Zeichen']])}${sel('speed','Tempo',[[0,'Langsam'],[1,'Normal'],[2,'Schnell']])}
+ ${sel('len','Partie',[[0,'Ohne Ende'],[4,'4 Spiele'],[6,'6 Spiele'],[12,'12 Spiele']])}${sel('score','Zählweise',[['skat','Wie beim Skat'],['easy','Einfach: 2, 3 oder 4']])}${sel('kontra','Kontra und Re',[[0,'Aus'],[1,'An']])}
+ <label for="s-n0">Name unten<input id="s-n0" data-s="n0" maxlength="12" autocomplete="off" value="${esc(S.n0)}"></label><label for="s-n1">Name oben<input id="s-n1" data-s="n1" maxlength="12" autocomplete="off" value="${esc(S.n1)}"></label>
+ <h3>Statistik gegen den Computer</h3><table><tr><th>Stärke</th><th>Spiele</th><th>Siege</th><th>Quote</th></tr>${['Leicht','Mittel','Schwer'].map((t,i)=>`<tr><td>${t}</td><td>${ST.l[i][0]}</td><td>${ST.l[i][1]}</td><td>${ST.l[i][0]?Math.round(ST.l[i][1]/ST.l[i][0]*100)+' %':'–'}</td></tr>`).join('')}</table>
+ <p>Meiste Augen: ${ST.best}. Längste Siegesserie: ${ST.top}.</p>
+ <div class="row"><button data-a="x">Weiterspielen</button><button class="alt" data-a="help">Regeln</button><button class="alt" data-a="match">Neue Partie</button>${n?'<button class="alt" data-a="reset">Statistik löschen</button>':''}</div>`,run)}
+$('bMenu').onclick=()=>{tok++;menu()};
+D.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=/^\d+$/.test(e.target.value)&&k[0]!=='n'?+e.target.value:e.target.value;store('os-set',S);draw()});
+D.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset.a;if(!a)return;
+  if(a==='reset'){if(b.dataset.sure){Object.assign(ST,{l:[[0,0],[0,0],[0,0]],best:0,streak:0,top:0});store('os-stat',ST);menu()}else{b.dataset.sure=1;b.textContent='Wirklich löschen?'}return}
+  if(a==='menu')return menu();if(a==='help')return help();if(a==='match'){onClose=null;D.close();return newMatch()}D.close()});
+function help(){open(`<h2>So geht Offiziersskat</h2>
+<p><b>Ziel:</b> Wer den Trumpf bestimmt, braucht mindestens 61 von 120 Augen. Sonst gewinnt der andere, auch bei 60 zu 60.</p>
+<h3>Ablauf</h3><ul><li>Jeder hat 16 Karten: 8 verdeckte, darauf 8 offene.</li><li>Einer sieht seine ersten 4 offenen Karten und wählt Trumpf. Das wechselt nach jedem Spiel.</li><li>Wenn im Menü eingeschaltet: Der andere darf „Kontra“ sagen, dann zählt das Spiel doppelt. Die Antwort „Re“ verdoppelt noch einmal.</li><li>Wer Trumpf gewählt hat, spielt die erste Karte. Wer den Stich gewinnt, spielt als Nächster aus.</li><li>Nach dem Stich werden frei gewordene Karten umgedreht.</li></ul>
+<h3>Bedienen</h3><p>Du musst die gespielte Farbe legen, wenn du sie offen hast. Sonst darfst du jede Karte legen oder mit Trumpf stechen. Verbotene Karten sind dann dunkel.</p>
+<h3>Reihenfolge</h3><p>Die 4 ${S.deck==='de'?'Unter':'Buben'} sind immer Trumpf und am höchsten: ${[0,1,2,3].map(tName).join(', ')}. Danach: ${S.deck==='de'?'Daus, 10, König, Ober':'Ass, 10, König, Dame'}, 9, 8, 7. Beim Grand sind nur die ${S.deck==='de'?'Unter':'Buben'} Trumpf.</p>
+<h3>Augen</h3><p>${S.deck==='de'?'Daus 11, Zehn 10, König 4, Ober 3, Unter 2':'Ass 11, Zehn 10, König 4, Dame 3, Bube 2'}. 9, 8 und 7 zählen nichts.</p>
+<h3>Zählen wie beim Skat</h3><p>Grundwert: ${[0,1,2,3,4].map(t=>tName(t)+' '+BASE[t]).join(', ')}. Mal genommen wird mit der Zahl der höchsten ${S.deck==='de'?'Unter':'Buben'}, die der Spieler hat oder die ihm fehlen, plus 1. Schneider (höchstens 30 Augen) zählt doppelt, Schwarz (kein Stich) vierfach. Wer als Spieler verliert, bekommt den doppelten Wert abgezogen.</p>
+<div class="row"><button data-a="x">Verstanden</button></div>`,run)}
+
+function start(d){try{const g=d&&d.G?d:JSON.parse(localStorage.getItem('os-game')||'null');if(g&&g.G&&g.M){M=g.M;G=g.G;hist=g.hist||[];return run()}}catch{}newMatch()}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({M,G,hist}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+</script></body></html>
