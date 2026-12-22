@@ -131,8 +131,7 @@ function result(s){const d=s.decl,won=s.pts[d]>60,l=won?1-d:d,sw=s.tricks[l]===0
 // ---- Spielstand ----
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const S=load('os-set',{mode:'ai',level:1,deck:'fr',speed:1,score:'skat',len:0,n0:'Niki',n1:'KI',kontra:0});
-if(!S.v){S.v=2;if(S.n0==='Du')S.n0='Niki';store('os-set',S)}
+const S=load('os-set',{mode:'ai',level:1,deck:'fr',speed:1,score:'skat',len:0,n0:'Du',n1:'KI',kontra:0});
 const ST=load('os-stat',{l:[[0,0],[0,0],[0,0]],best:0,streak:0,top:0});
 // Bestenliste: k = 1 (Einzelspiel), 300 oder 500 (Serie bis so viele Punkte); l = Stufe 0..2, 3 = zu zweit
 const B=load('os-best',{e:[]}),LV=['KI einfach','KI normal','KI stark'],KIND=[[1,'Einzelspiel','Punkte pro Spiel'],[300,'Spielserie bis 300','Punktedurchschnitt pro Spiel'],[500,'Spielserie bis 500','Punktedurchschnitt pro Spiel']];
