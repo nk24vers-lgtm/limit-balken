@@ -1,5 +1,5 @@
 // Legt das ganze Spiel auf dem Gerät ab. Bei jeder Änderung am Spiel VERSION erhöhen, sonst sieht niemand die neue Fassung.
-const VERSION='offiziersskat-1';
+const VERSION='offiziersskat-2';
 const FILES=['./',
  'fonts/righteous-latin-400-normal.woff2',
  'fonts/roboto-latin-400-normal.woff2',
